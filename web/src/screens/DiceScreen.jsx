@@ -51,9 +51,7 @@ export default function DiceScreen() {
   return (
     <div className="stack-xl">
       <GlassCard className="page-hero">
-        <div className="eyebrow">Кости</div>
-        <h1>Две кости, один выстрел</h1>
-        <p className="muted">Выбери меньше 7, ровно 7 или больше 7. Анимация кубиков и честный серверный бросок.</p>
+        <h1>Кости</h1>
       </GlassCard>
 
       <GlassCard className="game-panel">

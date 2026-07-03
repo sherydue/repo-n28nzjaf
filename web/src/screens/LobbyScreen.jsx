@@ -5,7 +5,7 @@ import Button from '../components/Button';
 import Avatar from '../components/Avatar';
 import CoinAmount from '../components/CoinAmount';
 import { useApp } from '../context/AppContext';
-import { formatDateTime, formatCoins } from '../lib/format';
+import { formatDateTime, formatCoins, transactionLabel } from '../lib/format';
 
 const games = [
   { id: 'roulette', title: 'Рулетка', subtitle: 'Главный джекпот-раунд', icon: '◎', accent: 'violet' },
@@ -31,7 +31,7 @@ export default function LobbyScreen() {
           <div className="hero-card__copy">
             <div className="eyebrow">TG Arena</div>
             <h1>{balanceGreeting}</h1>
-            <p className="muted">Единый баланс для всех игр. Побеждай, пополняй промокодами и возвращайся в раунды.</p>
+            <p className="muted">Единый баланс для игр.</p>
           </div>
         </div>
         <div className="hero-card__balance">
@@ -47,7 +47,6 @@ export default function LobbyScreen() {
       <section className="section">
         <div className="section__head">
           <h2>Игры</h2>
-          <span className="muted">Выбирай режим и ставь монеты</span>
         </div>
         <div className="game-grid">
           {games.map((game) => (
@@ -76,7 +75,7 @@ export default function LobbyScreen() {
           {recent.length ? recent.map((row) => (
             <GlassCard key={row.id} className="activity-row">
               <div>
-                <div className="activity-row__title">{activityLabel(row.type)}</div>
+                <div className="activity-row__title">{transactionLabel(row.type)}</div>
                 <div className="muted">{formatDateTime(row.created_at)}</div>
               </div>
               <div className={row.amount >= 0 ? 'amount-positive' : 'amount-negative'}>
@@ -88,19 +87,4 @@ export default function LobbyScreen() {
       </section>
     </div>
   );
-}
-
-function activityLabel(type) {
-  const map = {
-    promo: 'Промокод активирован',
-    dice_bet: 'Ставка в Кости',
-    dice_win: 'Выигрыш в Кости',
-    honeycomb_bet: 'Ставка в Соты',
-    honeycomb_win: 'Выигрыш в Соты',
-    roulette_bet: 'Ставка в Рулетку',
-    roulette_win: 'Выигрыш в Рулетку',
-    roulette_refund: 'Возврат Рулетки',
-    admin_adjust: 'Админ корректировка',
-  };
-  return map[type] || type;
 }

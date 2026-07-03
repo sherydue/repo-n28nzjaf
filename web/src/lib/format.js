@@ -30,3 +30,18 @@ export const initials = (user) => {
 };
 
 export const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+
+export const transactionLabel = (type) => {
+  const map = {
+    promo: 'Промокод',
+    dice_bet: 'Ставка в Кости',
+    dice_win: 'Выигрыш в Кости',
+    roulette_bet: 'Ставка в Рулетку',
+    roulette_win: 'Выигрыш в Рулетку',
+    roulette_refund: 'Возврат Рулетки',
+    honeycomb_bet: 'Ставка в Соты',
+    honeycomb_win: 'Выигрыш в Соты',
+    admin_adjust: 'Коррекция',
+  };
+  return map[type] || 'Операция';
+};

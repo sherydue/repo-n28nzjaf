@@ -23,7 +23,6 @@ export default function RouletteScreen() {
   const [round, setRound] = useState(defaultRound);
   const [history, setHistory] = useState([]);
   const [bet, setBet] = useState(config?.roulette?.minBet || 10);
-  const [connected, setConnected] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [spinPayload, setSpinPayload] = useState(null);
 
@@ -32,7 +31,7 @@ export default function RouletteScreen() {
     request('/api/games/roulette/history').then(setHistory).catch(() => null);
   }, []);
 
-  const socketConnected = useManagedSocket({
+  useManagedSocket({
     enabled: true,
     onMessage: (data) => {
       if (data.event === 'round:snapshot' || data.event === 'round:update' || data.event === 'round:new') {
@@ -43,7 +42,14 @@ export default function RouletteScreen() {
       }
       if (data.event === 'round:spin') {
         setSpinPayload(data.payload);
-        setRound((prev) => ({ ...prev, status: 'spinning', winner_user_id: data.payload.winner_user.id, winning_ticket: data.payload.winning_ticket, total_pot: data.payload.total_pot }));
+        setRound((prev) => ({
+          ...prev,
+          status: 'spinning',
+          winner_user_id: data.payload.winner_user.id,
+          winner_user: data.payload.winner_user,
+          winning_ticket: data.payload.winning_ticket,
+          total_pot: data.payload.total_pot,
+        }));
         triggerHaptic('medium');
       }
       if (data.event === 'round:ended') {
@@ -52,10 +58,6 @@ export default function RouletteScreen() {
       }
     },
   });
-
-  useEffect(() => {
-    setConnected(socketConnected);
-  }, [socketConnected]);
 
   useEffect(() => {
     const poll = window.setInterval(() => {
@@ -94,12 +96,7 @@ export default function RouletteScreen() {
   return (
     <div className="stack-xl">
       <GlassCard className="page-hero roulette-hero">
-        <div>
-          <div className="eyebrow">Рулетка</div>
-          <h1>Главный раунд платформы</h1>
-          <p className="muted">Ваша задача — успеть зайти в раунд, а потом смотреть, как лента честно приходит к победителю.</p>
-        </div>
-        <div className={`net-badge ${connected ? 'live' : ''}`}>{connected ? 'WS ON' : 'WS…'}</div>
+        <h1>Рулетка</h1>
       </GlassCard>
 
       <GlassCard className="roulette-stage">
@@ -142,31 +139,31 @@ export default function RouletteScreen() {
               <div className="eyebrow">Раунд отменён</div>
               <h2>Ставки возвращены</h2>
             </>
-          ) : (
+          ) : spinPayload?.winner_user || round.winner_user ? (
             <>
               <div className="eyebrow">Победитель</div>
               <div className="winner-pill winner-pill--ended">
-                <Avatar user={spinPayload?.winner_user || { id: round.winner_user_id, first_name: `Игрок #${round.winner_user_id || ''}` }} size={46} />
+                <Avatar user={spinPayload?.winner_user || round.winner_user} size={46} />
                 <div>
-                  <strong>{spinPayload?.winner_user?.first_name || spinPayload?.winner_user?.username || `Игрок #${round.winner_user_id || ''}`}</strong>
+                  <strong>{spinPayload?.winner_user?.first_name || spinPayload?.winner_user?.username || round.winner_user?.first_name || round.winner_user?.username}</strong>
                   <span>{spinPayload ? `выиграл ${formatCoins(spinPayload.payout)} монет` : 'Раунд завершён'}</span>
                 </div>
               </div>
             </>
+          ) : (
+            <>
+              <div className="eyebrow">Раунд завершён</div>
+              <h2>Раунд завершён</h2>
+            </>
           )}
-          <div className="fair-box">
-            <div><span className="muted">Hash</span><code>{round.server_seed_hash || round.hash}</code></div>
-            <div><span className="muted">Seed</span><code>{round.server_seed || '—'}</code></div>
-          </div>
         </GlassCard>
       ) : null}
 
       <GlassCard className="section-card">
         <div className="section__head">
-          <h2>Честная игра</h2>
-          <button className="link-button" onClick={() => setHistoryOpen((value) => !value)}>{historyOpen ? 'Скрыть историю' : 'История'}</button>
+          <h2>История раундов</h2>
+          <button className="link-button" onClick={() => setHistoryOpen((value) => !value)}>{historyOpen ? 'Скрыть' : 'Показать'}</button>
         </div>
-        <p className="muted">Сервер публикует hash до старта и раскрывает seed после раунда. Победитель выбирается из ticket-ленты одинаково для всех клиентов.</p>
         <AnimatePresence>
           {historyOpen ? (
             <motion.div className="mini-list" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>

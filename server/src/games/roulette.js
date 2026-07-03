@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { config } from '../config.js';
-import { db, getLatestActiveRouletteRound, getRouletteParticipants } from '../db.js';
+import { db, getLatestActiveRouletteRound, getRouletteParticipants, getUserById } from '../db.js';
 
 let wss = null;
 let currentRound = null;
@@ -54,6 +54,7 @@ const buildSnapshot = (round) => {
   if (!round) return null;
   const participants = getRouletteParticipants(round.id);
   const totalPot = round.total_pot ?? participants.reduce((sum, item) => sum + item.amount, 0);
+  const winnerUser = round.winner_user_id ? getUserById(round.winner_user_id) : null;
   return {
     id: round.id,
     status: round.status,
@@ -62,7 +63,16 @@ const buildSnapshot = (round) => {
     started_at: round.started_at,
     ended_at: round.ended_at,
     winner_user_id: round.winner_user_id,
+    winner_user: winnerUser
+      ? {
+          id: winnerUser.id,
+          first_name: winnerUser.first_name,
+          username: winnerUser.username,
+          photo_url: winnerUser.photo_url,
+        }
+      : null,
     winning_ticket: round.winning_ticket,
+    cancelled: round.status === 'ended' && round.winner_user_id == null,
     total_pot: totalPot,
     endsAt: round.phaseEndsAt,
     participants: participants.map((participant) => ({
@@ -150,12 +160,7 @@ const createRound = () => {
 
   currentRound = decorateRound(getRound(result.lastInsertRowid));
   currentRound.phaseEndsAt = new Date(Date.now() + config.roulette.bettingMs).toISOString();
-  emit('round:new', {
-    id: currentRound.id,
-    hash: currentRound.server_seed_hash,
-    endsAt: currentRound.phaseEndsAt,
-    phase: 'betting',
-  });
+  emit('round:new', buildSnapshot(currentRound));
   scheduleTicking();
   return currentRound;
 };

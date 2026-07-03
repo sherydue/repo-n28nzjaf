@@ -120,9 +120,7 @@ export default function HoneycombScreen() {
   return (
     <div className="stack-xl">
       <GlassCard className="page-hero">
-        <div className="eyebrow">Соты</div>
-        <h1>Поднимайся выше, пока не рвануло</h1>
-        <p className="muted">Одна бомба на ряд. Выбирай ячейку, растить множитель и забирай выигрыш вовремя.</p>
+        <h1>Соты</h1>
       </GlassCard>
 
       <GlassCard className="game-panel">
