@@ -111,7 +111,14 @@ export function AppProvider({ children }) {
   const parseJwt = (token) => {
     try {
       const [, payload] = token.split('.');
-      return JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
+      const binary = atob(payload.replace(/-/g, '+').replace(/_/g, '/'));
+      const json = decodeURIComponent(
+        binary
+          .split('')
+          .map((c) => `%${c.charCodeAt(0).toString(16).padStart(2, '0')}`)
+          .join(''),
+      );
+      return JSON.parse(json);
     } catch {
       return null;
     }
