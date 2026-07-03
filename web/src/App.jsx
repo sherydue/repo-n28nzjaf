@@ -83,7 +83,6 @@ function Shell() {
       <div className="loading-screen">
         <div className="loading-orb" />
         <h1>Откройте приложение в Telegram</h1>
-        <p className="muted">Для браузера доступен DEV_MODE.</p>
       </div>
     );
   }
